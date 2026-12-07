@@ -19,3 +19,9 @@ test("adds and deducts funds using integer arithmetic", () => {
 test("prevents a negative wallet", () => {
   assert.throws(() => calculateBalance(1000, TRANSACTION_TYPES.PAYMENT, 1001), /Insufficient/);
 });
+
+test("rejects top-ups that exceed the safe integer balance limit", () => {
+  const max = Number.MAX_SAFE_INTEGER;
+  assert.equal(calculateBalance(max - 1, TRANSACTION_TYPES.TOP_UP, 1), max);
+  assert.throws(() => calculateBalance(max, TRANSACTION_TYPES.TOP_UP, 1), /supported limit/);
+});
