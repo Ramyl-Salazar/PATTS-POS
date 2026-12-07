@@ -15,7 +15,11 @@ export function formatPeso(centavos) {
 export function calculateBalance(currentBalance, type, amount) {
   if (!Number.isSafeInteger(currentBalance) || currentBalance < 0) throw new Error("Wallet balance is invalid.");
   if (!Number.isSafeInteger(amount) || amount <= 0) throw new Error("Transaction amount is invalid.");
-  if (type === TRANSACTION_TYPES.TOP_UP) return currentBalance + amount;
+  if (type === TRANSACTION_TYPES.TOP_UP) {
+    const newBalance = currentBalance + amount;
+    if (!Number.isSafeInteger(newBalance)) throw new Error("Wallet balance would exceed the supported limit.");
+    return newBalance;
+  }
   if (type !== TRANSACTION_TYPES.PAYMENT) throw new Error("Unknown transaction type.");
   if (amount > currentBalance) throw new Error("Insufficient wallet balance.");
   return currentBalance - amount;

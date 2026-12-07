@@ -1,6 +1,6 @@
-# PATTS Offline POS 0.8.2
+# PATTS Offline POS
 
-PATTS POS is an offline student wallet and teller checkout prototype for Android tablets and browsers. This repository reflects the **0.8.2 APK** from the [PATTS Drive folder](https://drive.google.com/drive/folders/1n4uxS8JMTjfYlQNxGQg7GoL-anRPOfo3) and the original Orca PATTS project. Download the APK from this repository's [v0.8.2 release](https://github.com/Ramyl-Salazar/PATTS-POS/releases/tag/v0.8.2). The APK SHA-256 is `EBF6DEC1780E90F8C4C1D5C60CDF634A36882578EEAB082757297E2015DD4153`.
+PATTS POS is an offline student wallet and teller checkout prototype for Android tablets and browsers. The published **0.8.2 APK** comes from the [PATTS Drive folder](https://drive.google.com/drive/folders/1n4uxS8JMTjfYlQNxGQg7GoL-anRPOfo3) and the original Orca PATTS project. Download it from this repository's [v0.8.2 release](https://github.com/Ramyl-Salazar/PATTS-POS/releases/tag/v0.8.2). That APK's SHA-256 is `EBF6DEC1780E90F8C4C1D5C60CDF634A36882578EEAB082757297E2015DD4153`.
 
 The main screen combines a student wallet, item menu, order summary, and payment controls. Tellers can add funds, charge listed items or a manual amount, manage students and item prices, view activity, and export or restore local data. A PIN protects teller access. The app ships with 20 synthetic student wallets for demonstration.
 
@@ -40,6 +40,6 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:4173/`. For a separate check, run `npm run verify:fast` (54 tests, build, web smoke) or `npm run verify:android` with Android Studio and SDK installed. To build a new debug APK, run `npm run android:apk`; the project packages the result under `dist/`.
+Open `http://localhost:4173/`. For a separate check, run `npm run verify:fast` (tests, build, web smoke) or `npm run verify:android` with Android Studio and SDK installed. To build a new debug APK, run `npm run android:apk`; the project packages the result under `dist/`.
 
 The published APK is a debug build for demonstration, not real money or production deployment. Data is local to the device and can be lost if app storage is cleared or the app is uninstalled. Export a backup before replacing devices. Physical reader and tablet behavior still needs testing with the actual hardware.
