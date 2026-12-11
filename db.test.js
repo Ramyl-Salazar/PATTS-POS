@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import "fake-indexeddb/auto";
-import { clearAndRestore, commitTransaction, DB_NAME, deleteStudent, getAll, getOne, linkStudentCard, openDatabase, putOne, stores } from "./db.js";
+import { clearAndRestore, commitTransaction, DB_NAME, defaultInventory, deleteOne, deleteStudent, getAll, getOne, linkStudentCard, openDatabase, putOne, seedDatabase, stores } from "./db.js";
 import { findStudentByCard } from "./cards.js";
 
 function deleteDatabase() {
@@ -57,6 +57,25 @@ test("restores a backup and atomically commits a wallet transaction", async () =
   await deleteDatabase();
 });
 
+test("seeds only a new database, preserving deleted demo records after restart", async () => {
+  await deleteDatabase();
+  let db = await openDatabase();
+  await seedDatabase(db);
+  assert.ok(await getOne(db, stores.STUDENTS, "2026-0001"));
+  assert.ok(await getOne(db, stores.ITEMS, defaultInventory[0].id));
+
+  await deleteStudent(db, "2026-0001");
+  await deleteOne(db, stores.ITEMS, defaultInventory[0].id);
+  db.close();
+  db = await openDatabase();
+  await seedDatabase(db);
+  assert.equal(await getOne(db, stores.STUDENTS, "2026-0001"), undefined);
+  assert.equal(await getOne(db, stores.ITEMS, defaultInventory[0].id), undefined);
+  assert.equal(await getOne(db, stores.SETTINGS, "initialSeedPending"), undefined);
+  db.close();
+  await deleteDatabase();
+});
+
 test("repairs prototype item categories when upgrading an existing database", async () => {
   await deleteDatabase();
   const legacyDb = await createVersionThreeDatabase([
@@ -67,9 +86,12 @@ test("repairs prototype item categories when upgrading an existing database", as
   legacyDb.close();
 
   const upgradedDb = await openDatabase();
+  await seedDatabase(upgradedDb);
   assert.equal((await getOne(upgradedDb, stores.ITEMS, "item-water")).category, "drinks");
   assert.equal((await getOne(upgradedDb, stores.ITEMS, "item-meal")).category, "food");
   assert.equal((await getOne(upgradedDb, stores.ITEMS, "custom-item")).category, "service");
+  assert.deepEqual(await getAll(upgradedDb, stores.STUDENTS), []);
+  assert.equal((await getAll(upgradedDb, stores.ITEMS)).length, 3);
   upgradedDb.close();
   await deleteDatabase();
 });

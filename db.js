@@ -7,6 +7,7 @@ const STUDENTS = "students";
 const TRANSACTIONS = "transactions";
 const SETTINGS = "settings";
 const ITEMS = "items";
+const INITIAL_SEED_PENDING = "initialSeedPending";
 
 export const defaultInventory = [
   { id: "item-add-funds", name: "Add funds", price: 0, details: "Enter a custom amount with the keypad", transactionType: "topup" },
@@ -69,6 +70,9 @@ export function openDatabase() {
       }
       if (!db.objectStoreNames.contains(SETTINGS)) db.createObjectStore(SETTINGS, { keyPath: "key" });
       if (!db.objectStoreNames.contains(ITEMS)) db.createObjectStore(ITEMS, { keyPath: "id" });
+      if (event.oldVersion === 0) {
+        request.transaction.objectStore(SETTINGS).put({ key: INITIAL_SEED_PENDING, value: true });
+      }
       if (event.oldVersion > 0 && event.oldVersion < 4) {
         const itemStore = request.transaction.objectStore(ITEMS);
         itemStore.openCursor().onsuccess = (event) => {
@@ -89,15 +93,17 @@ export function openDatabase() {
 }
 
 export async function seedDatabase(db) {
+  const pending = await requestToPromise(db.transaction(SETTINGS).objectStore(SETTINGS).get(INITIAL_SEED_PENDING));
+  if (!pending) return;
   const existing = await requestToPromise(db.transaction(STUDENTS).objectStore(STUDENTS).getAllKeys());
   const missing = demoStudents.filter((student) => !existing.includes(student.id));
   const itemKeys = await requestToPromise(db.transaction(ITEMS).objectStore(ITEMS).getAllKeys());
   const missingItems = defaultInventory.filter((item) => !itemKeys.includes(item.id));
-  if (!missing.length && !missingItems.length) return;
   const tx = db.transaction([STUDENTS, SETTINGS, ITEMS], "readwrite");
   missing.forEach((student) => tx.objectStore(STUDENTS).put(student));
   missingItems.forEach((item) => tx.objectStore(ITEMS).put(item));
   tx.objectStore(SETTINGS).put({ key: "tellerName", value: "Demo Teller" });
+  tx.objectStore(SETTINGS).delete(INITIAL_SEED_PENDING);
   await transactionDone(tx);
 }
 
