@@ -19,6 +19,16 @@ test("repaired card identifiers survive backup restore, while invalid aliases ar
   }
 });
 
+test("rejects card identifiers shared by different restored wallets", () => {
+  const linked = { ...student, cardKey: "HF:AABBCCDD", cardType: "HF", cardAliases: ["LF:11223344"] };
+  const other = { ...student, id: "2", name: "Marco" };
+  const base = { version: 2, exportedAt: "2026-10-15T00:00:00.000Z", students: [linked, other], transactions: [], items: [], settings: [] };
+  assert.throws(() => validateBackup({ ...base, students: [linked, { ...other, cardKey: linked.cardKey, cardType: "HF" }] }), /valid PATTS/);
+  assert.throws(() => validateBackup({ ...base, students: [linked, { ...other, cardKey: "LF:11223344", cardType: "LF" }] }), /valid PATTS/);
+  assert.throws(() => validateBackup({ ...base, students: [linked, { ...other, cardKey: "HF:99887766", cardType: "HF", cardAliases: [linked.cardKey] }] }), /valid PATTS/);
+  assert.equal(validateBackup(base).students.length, 2);
+});
+
 test("creates a versioned backup without device authentication records", () => {
   const backup = createBackup({
     students: [student], transactions: [transaction], items: [item],

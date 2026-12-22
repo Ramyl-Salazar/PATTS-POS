@@ -1,5 +1,6 @@
 import { TRANSACTION_TYPES } from "./wallet.js";
 import { inferLegacyItemCategory } from "./inventory.js";
+import { normalizeCardKey } from "./cards.js";
 
 const BACKUP_VERSION = 2;
 const MAX_RECORDS = 100_000;
@@ -119,6 +120,16 @@ export function validateBackup(backup) {
   };
   const studentIds = new Set(normalized.students.map((item) => item.id));
   if (normalized.transactions.some((item) => !studentIds.has(item.studentId))) invalid();
+  const cardOwners = new Map();
+  for (const item of normalized.students) {
+    for (const key of [item.cardKey, ...(item.cardAliases || [])]) {
+      if (!key) continue;
+      const identity = normalizeCardKey(key, item.cardType);
+      const owner = cardOwners.get(identity);
+      if (owner && owner !== item.id) invalid();
+      cardOwners.set(identity, item.id);
+    }
+  }
   return normalized;
 }
 
