@@ -8,6 +8,8 @@ test("handles keypad entry, leading zeros, deletion, and the digit limit", () =>
   assert.equal(updateEnteredCentavos("0", 5), "5");
   assert.equal(updateEnteredCentavos("1250", "←"), "125");
   assert.equal(updateEnteredCentavos("12345678", 9), "12345678");
+  assert.equal(updateEnteredCentavos("1234567", "00"), "1234567");
+  assert.equal(updateEnteredCentavos("123456", "00"), "12345600");
 });
 
 test("prepares the main checkout transaction with a deterministic balance", () => {
