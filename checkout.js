@@ -3,7 +3,7 @@ import { calculateBalance, createTransaction } from "./wallet.js";
 export function updateEnteredCentavos(current, key, maxDigits = 8) {
   let next = String(current ?? "");
   if (key === "←") next = next.slice(0, -1);
-  else if (/^(?:\d|00)$/.test(String(key)) && next.length < maxDigits) next += String(key);
+  else if (/^(?:\d|00)$/.test(String(key)) && next.length + String(key).length <= maxDigits) next += String(key);
   return next.replace(/^0+(?=\d)/, "").slice(0, maxDigits);
 }
 
